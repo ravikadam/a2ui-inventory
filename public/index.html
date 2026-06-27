@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A2UI-driven dynamic inventory tracking system with custom agent-generated dashboards and MCP tools.">
+  <title>A2UI Inventory Control Tower</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- 1. Authentication Layer (Overlay) -->
+  <div id="auth-overlay" class="overlay-container">
+    <div class="glass-card auth-card">
+      <div class="auth-brand">
+        <div class="logo-icon">📦</div>
+        <h2>Inventory Hub</h2>
+        <p>Dynamic A2UI Dashboard & MCP Control</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">Log In</button>
+        <button id="tab-register" class="auth-tab">Register</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="form-group">
+          <label for="auth-username">Username</label>
+          <input type="text" id="auth-username" required placeholder="e.g. admin">
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" required placeholder="••••••••">
+        </div>
+        
+        <div id="auth-error-msg" class="error-banner hidden"></div>
+        <div id="auth-success-msg" class="success-banner hidden"></div>
+        
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Application Layer (Main Dashboard) -->
+  <div id="app-container" class="app-layout hidden">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="app-logo">📦</span>
+        <h1>Control Tower</h1>
+        <span class="badge-protocol">A2UI v1.0</span>
+      </div>
+      <div class="header-right">
+        <span class="user-greeting">Welcome, <strong id="display-username">User</strong></span>
+        <button id="btn-settings" class="btn btn-icon" title="Settings / API Key">⚙️ Settings</button>
+        <button id="btn-logout" class="btn btn-outline" title="Log Out">Log Out</button>
+      </div>
+    </header>
+
+    <div class="main-content-split">
+      <!-- A2UI Canvas Area (Left Side) -->
+      <main class="canvas-panel">
+        <div class="canvas-header">
+          <div class="canvas-meta">
+            <h3>Custom Workspace</h3>
+            <p>Components dynamically created and managed by the AI agent.</p>
+          </div>
+          <div class="canvas-actions">
+            <button id="btn-save-ui" class="btn btn-success" disabled>💾 Save Layout</button>
+            <button id="btn-reset-ui" class="btn btn-outline">🔄 Load Default</button>
+          </div>
+        </div>
+
+        <!-- Render Target for A2UI Renderer -->
+        <div id="a2ui-canvas" class="canvas-body">
+          <div class="canvas-placeholder">
+            <div class="spinner"></div>
+            <p>Initializing A2UI canvas rendering surface...</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- AI Agent Dynamic Assistant Sidebar (Right Side) -->
+      <aside class="chat-sidebar">
+        <div class="sidebar-header">
+          <h4>🤖 AI UI Assistant</h4>
+          <p>Describe in plain English to change your UI</p>
+        </div>
+        
+        <!-- Chat Feed -->
+        <div id="chat-messages" class="chat-feed">
+          <div class="chat-msg system-msg">
+            <p>Hello! I am your A2UI layout compiler. You can describe how you want your dashboard or screens to look, and I will assemble it on the fly.</p>
+            <div class="prompt-suggestions">
+              <button class="suggest-btn" data-prompt="Design a dashboard with summary cards at the top, a stock levels table, and recent transaction log.">📊 Default Dashboard</button>
+              <button class="suggest-btn" data-prompt="Create a product master screen with a form to add new products and a table listing all SKUs.">📦 Product Master</button>
+              <button class="suggest-btn" data-prompt="Build a transaction manager to record issues and receipts with drop downs, input fields and history log.">🔄 Issue & Receipt</button>
+              <button class="suggest-btn" data-prompt="Make a party registry page to add suppliers and customers, with registered partners table.">👥 Partner Registry</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="chat-input-form" class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="e.g. Add a low-stock alert..." required autocomplete="off">
+          <button type="submit" class="btn btn-primary" id="btn-send-chat">Generate</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Settings Dialog (API Key Configuration) -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card">
+      <div class="modal-header">
+        <h3>System Settings</h3>
+        <button id="modal-close-btn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="gemini-key-input">Gemini API Key (Optional)</label>
+          <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+          <small class="form-tip">If provided, the assistant uses real LLM generation. If blank, it runs in Mock Demo mode with pre-configured schemas.</small>
+        </div>
+        
+        <div class="mcp-server-info">
+          <h4>🔌 MCP Endpoint Status</h4>
+          <div class="mcp-info-row">
+            <span class="mcp-label">SSE Protocol URL:</span>
+            <code class="mcp-value" id="mcp-sse-url">http://localhost:3000/api/mcp</code>
+          </div>
+          <p class="mcp-description">You can configure your external agent (like Claude Desktop) to connect to this server using this URL to query inventory data directly.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="renderer.js?v=1.0.10"></script>
+  <script src="app.js?v=1.0.10"></script>
+</body>
+</html>

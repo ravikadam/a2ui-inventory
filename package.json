@@ -1,0 +1,17 @@
+{
+  "name": "a2ui-inventory-demo",
+  "version": "1.0.0",
+  "description": "Inventory Tracking System with Custom A2UI Dashboard and MCP Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
