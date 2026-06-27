@@ -1,0 +1,11 @@
+node_modules/
+*.db
+.DS_Store
+.system_generated/
+scratch/
+browser/
+task.md
+implementation_plan.md
+walkthrough.md
+*.log
+db_fallback.json
